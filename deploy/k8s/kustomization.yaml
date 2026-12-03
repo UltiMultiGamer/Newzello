@@ -1,0 +1,12 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: newzello
+resources:
+  - 00-namespace.yaml
+  - 01-config.yaml
+  - 02-mongodb.yaml
+  - 03-services.yaml
+  - 04-gateway.yaml
+  - 05-client.yaml
+  - 06-ingress.yaml
+  - 07-network-policy.yaml

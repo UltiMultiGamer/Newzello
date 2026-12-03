@@ -1,0 +1,239 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth-service
+  namespace: newzello
+  labels:
+    app: auth-service
+    tier: backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: auth-service
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxSurge: 1, maxUnavailable: 0 }
+  template:
+    metadata:
+      labels:
+        app: auth-service
+        tier: backend
+    spec:
+      containers:
+        - name: auth-service
+          image: ghcr.io/ultimultigamer/newzello/auth-service:latest
+          ports:
+            - containerPort: 4000
+          envFrom:
+            - configMapRef:
+                name: newzello-config
+            - secretRef:
+                name: newzello-secrets
+          env:
+            - name: MONGO_DB
+              value: newzello_auth
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 256Mi }
+          readinessProbe:
+            httpGet: { path: /healthz, port: 4000 }
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: 4000 }
+            initialDelaySeconds: 15
+            periodSeconds: 20
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: auth-service
+  namespace: newzello
+spec:
+  type: ClusterIP
+  selector:
+    app: auth-service
+  ports:
+    - port: 4000
+      targetPort: 4000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: catalog-service
+  namespace: newzello
+  labels:
+    app: catalog-service
+    tier: backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: catalog-service
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxSurge: 1, maxUnavailable: 0 }
+  template:
+    metadata:
+      labels:
+        app: catalog-service
+        tier: backend
+    spec:
+      containers:
+        - name: catalog-service
+          image: ghcr.io/ultimultigamer/newzello/catalog-service:latest
+          ports:
+            - containerPort: 4000
+          envFrom:
+            - configMapRef:
+                name: newzello-config
+            - secretRef:
+                name: newzello-secrets
+          env:
+            - name: MONGO_DB
+              value: newzello_catalog
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 256Mi }
+          readinessProbe:
+            httpGet: { path: /healthz, port: 4000 }
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: 4000 }
+            initialDelaySeconds: 15
+            periodSeconds: 20
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: catalog-service
+  namespace: newzello
+spec:
+  type: ClusterIP
+  selector:
+    app: catalog-service
+  ports:
+    - port: 4000
+      targetPort: 4000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: subscription-service
+  namespace: newzello
+  labels:
+    app: subscription-service
+    tier: backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: subscription-service
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxSurge: 1, maxUnavailable: 0 }
+  template:
+    metadata:
+      labels:
+        app: subscription-service
+        tier: backend
+    spec:
+      containers:
+        - name: subscription-service
+          image: ghcr.io/ultimultigamer/newzello/subscription-service:latest
+          ports:
+            - containerPort: 4000
+          envFrom:
+            - configMapRef:
+                name: newzello-config
+            - secretRef:
+                name: newzello-secrets
+          env:
+            - name: MONGO_DB
+              value: newzello_subscriptions
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 256Mi }
+          readinessProbe:
+            httpGet: { path: /healthz, port: 4000 }
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: 4000 }
+            initialDelaySeconds: 15
+            periodSeconds: 20
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: subscription-service
+  namespace: newzello
+spec:
+  type: ClusterIP
+  selector:
+    app: subscription-service
+  ports:
+    - port: 4000
+      targetPort: 4000
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: billing-service
+  namespace: newzello
+  labels:
+    app: billing-service
+    tier: backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: billing-service
+  strategy:
+    type: RollingUpdate
+    rollingUpdate: { maxSurge: 1, maxUnavailable: 0 }
+  template:
+    metadata:
+      labels:
+        app: billing-service
+        tier: backend
+    spec:
+      containers:
+        - name: billing-service
+          image: ghcr.io/ultimultigamer/newzello/billing-service:latest
+          ports:
+            - containerPort: 4000
+          envFrom:
+            - configMapRef:
+                name: newzello-config
+            - secretRef:
+                name: newzello-secrets
+          env:
+            - name: MONGO_DB
+              value: newzello_billing
+          resources:
+            requests: { cpu: 100m, memory: 128Mi }
+            limits: { cpu: 500m, memory: 256Mi }
+          readinessProbe:
+            httpGet: { path: /healthz, port: 4000 }
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet: { path: /healthz, port: 4000 }
+            initialDelaySeconds: 15
+            periodSeconds: 20
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: billing-service
+  namespace: newzello
+spec:
+  type: ClusterIP
+  selector:
+    app: billing-service
+  ports:
+    - port: 4000
+      targetPort: 4000

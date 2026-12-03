@@ -1,0 +1,25 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: newzello-config
+  namespace: newzello
+data:
+  MONGO_URL: mongodb://mongodb-0.mongodb:27017
+  PORT: "4000"
+  AUTH_URL: http://auth-service:4000
+  CATALOG_URL: http://catalog-service:4000
+  SUBSCRIPTION_URL: http://subscription-service:4000
+  BILLING_URL: http://billing-service:4000
+---
+# Значения-заглушки. В Jenkins секрет создается из учетных данных:
+# kubectl create secret generic newzello-secrets --from-literal=...
+apiVersion: v1
+kind: Secret
+metadata:
+  name: newzello-secrets
+  namespace: newzello
+type: Opaque
+stringData:
+  JWT_SECRET: change-me-in-ci
+  INTERNAL_TOKEN: change-me-in-ci
+  ADMIN_PASSWORD: change-me-in-ci

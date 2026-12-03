@@ -1,0 +1,41 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: client
+  namespace: newzello
+  labels:
+    app: client
+    tier: edge
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: client
+  template:
+    metadata:
+      labels:
+        app: client
+        tier: edge
+    spec:
+      containers:
+        - name: client
+          image: ghcr.io/ultimultigamer/newzello/client:latest
+          ports:
+            - containerPort: 80
+          resources:
+            requests: { cpu: 50m, memory: 32Mi }
+            limits: { cpu: 200m, memory: 64Mi }
+          readinessProbe:
+            httpGet: { path: /, port: 80 }
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: client
+  namespace: newzello
+spec:
+  selector:
+    app: client
+  ports:
+    - port: 80
+      targetPort: 80

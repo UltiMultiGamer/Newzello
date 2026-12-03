@@ -1,0 +1,90 @@
+# Локальное окружение разработчика: docker compose up --build
+# Клиент: http://localhost:8080, GraphQL: http://localhost:4000/graphql
+
+x-node-env: &node-env
+  MONGO_URL: mongodb://mongo:27017
+  JWT_SECRET: ${JWT_SECRET:-dev-secret-change-me}
+  INTERNAL_TOKEN: ${INTERNAL_TOKEN:-dev-internal-token}
+
+services:
+  mongo:
+    image: mongo:7
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      retries: 5
+
+  auth-service:
+    build:
+      context: .
+      dockerfile: deploy/docker/node-service.Dockerfile
+      args: { SERVICE_PATH: services/auth-service }
+    image: newzello/auth-service:local
+    environment: { <<: *node-env, PORT: "4000", MONGO_DB: newzello_auth }
+    depends_on: { mongo: { condition: service_healthy } }
+
+  catalog-service:
+    build:
+      context: .
+      dockerfile: deploy/docker/node-service.Dockerfile
+      args: { SERVICE_PATH: services/catalog-service }
+    image: newzello/catalog-service:local
+    environment: { <<: *node-env, PORT: "4000", MONGO_DB: newzello_catalog }
+    depends_on: { mongo: { condition: service_healthy } }
+
+  subscription-service:
+    build:
+      context: .
+      dockerfile: deploy/docker/node-service.Dockerfile
+      args: { SERVICE_PATH: services/subscription-service }
+    image: newzello/subscription-service:local
+    environment:
+      <<: *node-env
+      PORT: "4000"
+      MONGO_DB: newzello_subscriptions
+      CATALOG_URL: http://catalog-service:4000
+    depends_on: { mongo: { condition: service_healthy } }
+
+  billing-service:
+    build:
+      context: .
+      dockerfile: deploy/docker/node-service.Dockerfile
+      args: { SERVICE_PATH: services/billing-service }
+    image: newzello/billing-service:local
+    environment:
+      <<: *node-env
+      PORT: "4000"
+      MONGO_DB: newzello_billing
+      SUBSCRIPTION_URL: http://subscription-service:4000
+    depends_on: { mongo: { condition: service_healthy } }
+
+  gateway:
+    build:
+      context: .
+      dockerfile: deploy/docker/node-service.Dockerfile
+      args: { SERVICE_PATH: gateway }
+    image: newzello/gateway:local
+    environment:
+      PORT: "4000"
+      JWT_SECRET: ${JWT_SECRET:-dev-secret-change-me}
+      AUTH_URL: http://auth-service:4000
+      CATALOG_URL: http://catalog-service:4000
+      SUBSCRIPTION_URL: http://subscription-service:4000
+      BILLING_URL: http://billing-service:4000
+      RATE_CAPACITY: ${RATE_CAPACITY:-60}
+      RATE_REFILL: ${RATE_REFILL:-10}
+    ports: ["4000:4000"]
+    depends_on: [auth-service, catalog-service, subscription-service, billing-service]
+
+  client:
+    build:
+      context: .
+      dockerfile: deploy/docker/client.Dockerfile
+    image: newzello/client:local
+    ports: ["8080:80"]
+    depends_on: [gateway]
+
+volumes:
+  mongo-data:

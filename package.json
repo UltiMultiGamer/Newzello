@@ -1,0 +1,22 @@
+{
+  "name": "newzello",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Система управления подписками на журналы и газеты (микросервисы, GraphQL Federation, MongoDB)",
+  "workspaces": [
+    "packages/shared",
+    "services/auth-service",
+    "services/catalog-service",
+    "services/subscription-service",
+    "services/billing-service",
+    "gateway",
+    "client"
+  ],
+  "scripts": {
+    "build": "npm run build -w packages/shared && npm run build -w services/auth-service -w services/catalog-service -w services/subscription-service -w services/billing-service -w gateway && npm run build -w client",
+    "typecheck": "npm run build -w packages/shared && npm run typecheck --workspaces --if-present",
+    "test": "npm test --workspaces --if-present",
+    "start:memory": "node scripts/start-local.mjs",
+    "e2e": "node scripts/e2e.mjs"
+  }
+}
